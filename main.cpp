@@ -296,7 +296,7 @@ struct BuffTarget {
 
 void attack(GameInput& gi) {
 	gi.sendKey(VK_TAB);
-	std::this_thread::sleep_for(std::chrono::milliseconds(500));
+	std::this_thread::sleep_for(std::chrono::milliseconds(300));
 	gi.sendKey('1');
 }
 
@@ -498,7 +498,7 @@ int main() {
 	// 设置控制台编码以支持中文输出
 	SetConsoleOutputCP(65001);
 
-	DWORD gamePid =13048;  // 目标游戏 PID
+	DWORD gamePid = 7900;  // 目标游戏 PID
 	// DWORD gamePid = 17992;  // 目标游戏 PID
 
 	// 初始化窗口取色与键鼠操作对象
@@ -552,14 +552,16 @@ int main() {
 	convertTOPhysic(jinjiqu);
 	Point tianjiqu{258, 292};
 	convertTOPhysic(tianjiqu);
-	std::vector<Point> wangbaBuffLists{jifengqu,zhanhunqu};
+	// std::vector<Point> wangbaBuffLists{zhanhunqu,jifengqu};
+	// std::vector<Point> wangbaBuffLists{zhanhunqu};
+	std::vector<Point> wangbaBuffLists{jifengqu};
 
 	// 定义血条监控坐标
 	// 调用 gameWin.asveTo("gameWindowShot.bmp")
 	// 然后用系统自带的画图工具打开, 取色，取坐标点
 	// 血条坐标范围 [156,33]-[378,33], 278-156=222
 	// x值每+22,+10%百分比
-	double bloodPercent = 0.55;
+	double bloodPercent = 0.65;
 	int hpCheckX = (int)(156 + bloodPercent * 222);
 	int hpCheckY = 34;
 
@@ -586,7 +588,7 @@ int main() {
 
 	// 5min buff
 	int buffCastTime = 2860;  // 3500
-	std::vector<WORD> buffLists = {'4', '5', '8'};
+	std::vector<WORD> buffLists = {'4', '5'};
 	std::string shuangqishugongPath = "./samplePic/shuangqishugong.bmp";
 	const auto buffInterval = std::chrono::seconds(302);  // 302
 	auto lastBuffTime = std::chrono::steady_clock::now() - buffInterval;
@@ -604,6 +606,12 @@ int main() {
 	std::vector<WORD> buffLists3 = {'0'};
 	const auto buffInterval3 = std::chrono::seconds(1200);  // 1204
 	auto lastBuffTime3 = std::chrono::steady_clock::now() - buffInterval3;
+
+	// 3sec buff 
+	int buffCastTime4 = 800;
+	std::vector<WORD> buffLists4 = {'6'};
+	const auto buffInterval4 = std::chrono::seconds(3);  
+	auto lastBuffTime4 = std::chrono::steady_clock::now() - buffInterval4;
 
 	auto lastPotionTime = std::chrono::steady_clock::now();
 
@@ -633,8 +641,8 @@ int main() {
 
 		// wangba buff
 		if (now - lastWangbaBuffTime >= wangbaBuffInterval) {
-			// addWangbaBuff(gameInput, wangbazhuangtai, confirm, wangbaBuffLists);
-			// lastWangbaBuffTime = std::chrono::steady_clock::now();
+			addWangbaBuff(gameInput, wangbazhuangtai, confirm, wangbaBuffLists);
+			lastWangbaBuffTime = std::chrono::steady_clock::now();
 		}
 
 		// 2. 5min Buff 任务
@@ -655,6 +663,13 @@ int main() {
 			handleBuffs(gameInput, gameWin, ocr, buffLists3, buffCastTime3, healCastTime,
 			            bloodPercent, hpCheckX, hpCheckY, normalColorThreshold, lastPotionTime, potionCooldown);
 			lastBuffTime3 = std::chrono::steady_clock::now();
+		}
+
+		// 3sec  buff 任务
+		if (now - lastBuffTime4 >= buffInterval4) {
+			handleBuffs(gameInput, gameWin, ocr, buffLists4, buffCastTime4, healCastTime,
+			            bloodPercent, hpCheckX, hpCheckY, normalColorThreshold, lastPotionTime, potionCooldown);
+			lastBuffTime4 = std::chrono::steady_clock::now();
 		}
 
 		// 3. 日常高频实时血量监控
